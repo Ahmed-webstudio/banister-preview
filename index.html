@@ -203,6 +203,13 @@ body.locked{overflow:hidden}
   html{scroll-behavior:auto}
   .reveal,h1 .line>span,.hero-sub,.hero-actions,.hero-media{opacity:1;transform:none}
 }
+
+/* customer fixes */
+.cats{box-shadow:0 14px 30px rgba(48,32,24,.14);transition:opacity .35s,transform .35s}
+.cats.away{opacity:0;pointer-events:none;transform:translateY(-8px)}
+@media(max-width:560px){.cats{gap:2px;padding:5px;max-width:calc(100vw - 24px)}.cats button{padding:10px 11px;font-size:12px;letter-spacing:.04em}}
+.to-top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;width:52px;height:52px;border:1px solid var(--line);border-radius:50%;background:var(--accent);color:#FFF8F0;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(48,32,24,.3);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .35s,transform .35s,visibility .35s;cursor:pointer}
+.to-top.show{opacity:1;visibility:visible;transform:none}
 </style>
 </head>
 <body>
@@ -437,7 +444,10 @@ $('#marquee').innerHTML=phrase.repeat(4);
     const open=[0,4,5,6].includes(day) && mins>=540 && mins<870;
     const el=$('#status');
     el.classList.toggle('open',open);
-    $('#statusText').textContent=open?'Open now · until 2:30 PM':'Thu–Sun · 9:00 AM – 2:30 PM';
+    const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    let next='Thursday';
+    for(let i=0;i<8;i++){const d=(day+i)%7;if([0,4,5,6].includes(d)&&(i>0||mins<540)){next=i===0?'today':(i===1?'tomorrow':days[d]);break}}
+    $('#statusText').textContent=open?'Open now · until 2:30 PM':'Closed · opens '+next+' 9:00 AM · Thu–Sun';
   }catch(e){}
 })();
 
@@ -502,6 +512,22 @@ sheet.addEventListener('touchstart',e=>touchY=e.touches[0].clientY,{passive:true
 sheet.addEventListener('touchmove',e=>{
   if(touchY!==null && e.touches[0].clientY-touchY>90 && sheet.scrollTop<=0) closeSheet();
 },{passive:true});
+</script>
+<button type="button" class="to-top" id="toTop" aria-label="Back to top"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+<script>
+(function(){
+ var cats=document.getElementById('cats'),visit=document.getElementById('visit'),menu=document.getElementById('menu'),top=document.getElementById('toTop');
+ function onScroll(){
+  if(cats&&visit)cats.classList.toggle('away',visit.getBoundingClientRect().top<150);
+  if(top)top.classList.toggle('show',window.scrollY>700);
+ }
+ addEventListener('scroll',onScroll,{passive:true});onScroll();
+ if(top)top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+ document.querySelectorAll('#cats button').forEach(function(b){b.addEventListener('click',function(){
+  if(!menu)return;var y=menu.getBoundingClientRect().top+window.scrollY-70;
+  if(window.scrollY>y+40)window.scrollTo({top:y,behavior:'smooth'});
+ })});
+})();
 </script>
 </body>
 </html>
